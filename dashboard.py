@@ -86,9 +86,9 @@ class Dashboard(tk.Toplevel):
         ttk.Label(frame, textvariable=self.workers).pack(anchor="w", pady=(6, 0))
         self.protocol("WM_DELETE_WINDOW", self.close)
 
-        self.listener = threading.Thread(target=self._subscribe, daemon=True)
+        self.listener = threading.Thread(target=self._subscribe, daemon=True) # comunicação com o rabbitMQ
         self.listener.start()
-        self._poll_after_id = self.after(80, self._poll_messages)
+        self._poll_after_id = self.after(80, self._poll_messages) # Verifica periodicamente as mensagens recebidas para atuaizar a interface
 
     def _subscribe(self):
         conn = None

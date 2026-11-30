@@ -308,7 +308,7 @@ class Client(tk.Tk):
         self.active_cancel_event = cancel_event
         self.active_dashboard = dashboard
         self.status.set("Configurando broker, subscriber e workers...")
-        thread = threading.Thread(
+        thread = threading.Thread( # Cria a thread coordenadora
             target=self._run_job,
             args=(str(file_path), keywords, job_id, dashboard, cancel_event),
             daemon=True,
