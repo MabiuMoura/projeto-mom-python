@@ -148,16 +148,16 @@ def execute_job(
 
     try:
         prepared = True
-        prepare_job(job_id)
+        prepare_job(job_id) # Prepara a fila de tarefas exclusivas daquele job, para que os workers possam consumir.
         ready_deadline = min(deadline, time.monotonic() + DASHBOARD_READY_TIMEOUT_SECONDS)
-        while not subscriber_ready.wait(timeout=0.1):
+        while not subscriber_ready.wait(timeout=0.1): # Epera o subscriver do dashboard estar pronto para receber mensagens de resultado.
             _check_job(cancel_event, deadline, subscriber_error)
             if time.monotonic() >= ready_deadline:
                 raise TimeoutError("Dashboard nao conseguiu assinar o topico a tempo.")
         _check_job(cancel_event, deadline, subscriber_error)
 
         ctx = multiprocessing.get_context("spawn")
-        for number in range(1, WORKERS + 1):
+        for number in range(1, WORKERS + 1): # Cria os 3 workers
             process = ctx.Process(
                 target=run_worker,
                 args=(job_id, keywords, number),
@@ -168,7 +168,7 @@ def execute_job(
 
         status_callback("Leitores pares e impares enviando linhas ao RabbitMQ...")
         _check_job(cancel_event, deadline, subscriber_error)
-        pool = ThreadPoolExecutor(max_workers=2)
+        pool = ThreadPoolExecutor(max_workers=2) # Cria 2 threads de leitura
         futures = [
             pool.submit(read_and_publish, file_path, job_id, 0, cancel_event, deadline),
             pool.submit(read_and_publish, file_path, job_id, 1, cancel_event, deadline),
@@ -302,7 +302,9 @@ class Client(tk.Tk):
         job_id = uuid.uuid4().hex[:12]
         cancel_event = threading.Event()
         self.start_button.configure(state="disabled")
-        dashboard = Dashboard(self, job_id, keywords, on_close=cancel_event.set)
+        dashboard = Dashboard(
+            self, job_id, keywords, on_close=cancel_event.set
+        )
         self.active_cancel_event = cancel_event
         self.active_dashboard = dashboard
         self.status.set("Configurando broker, subscriber e workers...")
