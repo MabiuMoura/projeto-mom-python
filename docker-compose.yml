@@ -1,0 +1,10 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: projeto-mom-rabbitmq
+    ports:
+      - "5672:5672"   # Comunicacao dos programas Python (AMQP)
+      - "15672:15672" # Painel web do RabbitMQ
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
